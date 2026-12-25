@@ -110,12 +110,12 @@ public class DefaultNativeModel implements NativeModel {
         // Note that these modelling just return place holder objects,
         // which are not related to the receiver Class object.
         // <java.lang.Class: java.lang.reflect.Field[] getDeclaredFields0(boolean)>
-        register("<java.lang.Class: java.lang.reflect.Constructor[] getDeclaredFields0(boolean)>", m ->
+        register("<java.lang.Class: java.lang.reflect.Field[] getDeclaredFields0(boolean)>", m ->
                 allocateArray(m, typeSystem.getClassType(ClassNames.FIELD))
         );
 
         // <java.lang.Class: java.lang.reflect.Method[] getDeclaredMethods0(boolean)>
-        register("<java.lang.Class: java.lang.reflect.Constructor[] getDeclaredMethods0(boolean)>", m ->
+        register("<java.lang.Class: java.lang.reflect.Method[] getDeclaredMethods0(boolean)>", m ->
                 allocateArray(m, typeSystem.getClassType(ClassNames.METHOD))
         );
 
