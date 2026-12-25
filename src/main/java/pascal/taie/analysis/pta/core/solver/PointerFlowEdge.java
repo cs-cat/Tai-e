@@ -78,7 +78,7 @@ public class PointerFlowEdge implements Edge<Pointer> {
 
     @Override
     public int hashCode() {
-        return Hashes.hash(source, target);
+        return Hashes.hash(kind, source, target);
     }
 
     @Override
@@ -90,7 +90,7 @@ public class PointerFlowEdge implements Edge<Pointer> {
             return false;
         }
         PointerFlowEdge that = (PointerFlowEdge) o;
-        return source.equals(that.source) && target.equals(that.target);
+        return kind == that.kind && source.equals(that.source) && target.equals(that.target);
     }
 
     @Override

@@ -22,15 +22,15 @@
 
 package pascal.taie.analysis.pta.core.cs.element;
 
-import pascal.taie.analysis.graph.flowgraph.FlowKind;
 import pascal.taie.analysis.pta.core.solver.PointerFlowEdge;
 import pascal.taie.analysis.pta.pts.PointsToSet;
 import pascal.taie.util.collection.ArraySet;
-import pascal.taie.util.collection.HybridIndexableSet;
+import pascal.taie.util.collection.Maps;
 import pascal.taie.util.collection.Sets;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
@@ -41,9 +41,10 @@ abstract class AbstractPointer implements Pointer {
 
     private final int index;
 
-    private final Set<Pointer> successors = new HybridIndexableSet<>(true);
-
     private final ArrayList<PointerFlowEdge> outEdges = new ArrayList<>(4);
+
+    // Only index large adjacency lists. Propagation still uses insertion order.
+    private Map<PointerFlowEdge, PointerFlowEdge> edgeIndex;
 
     private Set<Predicate<CSObj>> filters = Set.of();
 
@@ -93,24 +94,30 @@ abstract class AbstractPointer implements Pointer {
     @Override
     public PointerFlowEdge addEdge(PointerFlowEdge edge) {
         assert edge.source() == this;
-        if (successors.add(edge.target())) {
-            outEdges.add(edge);
-            return edge;
-        } else if (edge.kind() == FlowKind.OTHER) {
-            for (PointerFlowEdge outEdge : outEdges) {
-                if (outEdge.equals(edge)) {
-                    return outEdge;
-                }
+        if (outEdges.size() < ArraySet.DEFAULT_CAPACITY) {
+            int index = outEdges.indexOf(edge);
+            if (index >= 0) {
+                return outEdges.get(index);
             }
-            outEdges.add(edge);
-            return edge;
+        } else {
+            if (edgeIndex == null) {
+                edgeIndex = Maps.newMap();
+                outEdges.forEach(e -> edgeIndex.put(e, e));
+            }
+            PointerFlowEdge existing = edgeIndex.putIfAbsent(edge, edge);
+            if (existing != null) {
+                return existing;
+            }
         }
-        return null;
+        outEdges.add(edge);
+        return edge;
     }
 
     @Override
     public void removeEdgesIf(Predicate<PointerFlowEdge> filter) {
-        outEdges.removeIf(filter);
+        if (outEdges.removeIf(filter)) {
+            edgeIndex = null;
+        }
     }
 
     @Override

@@ -23,7 +23,6 @@
 package pascal.taie.analysis.pta.core.cs.element;
 
 import org.jspecify.annotations.Nullable;
-import pascal.taie.analysis.graph.flowgraph.FlowKind;
 import pascal.taie.analysis.pta.core.solver.PointerFlowEdge;
 import pascal.taie.analysis.pta.pts.PointsToSet;
 import pascal.taie.language.type.Type;
@@ -85,14 +84,8 @@ public interface Pointer extends Indexable {
     Stream<CSObj> objects();
 
     /**
-     * Adds a pointer flow edge and returns the edge in the PFG.
-     * If the edge to add already exists, then
-     * <ul>
-     *     <li>if the edge is of {@link FlowKind#OTHER},
-     *     returns the existing edge;
-     *     <li>otherwise, returns {@code null}, meaning that the edge
-     *     does not need to be processed again.
-     * </ul>
+     * Adds the edge if absent and returns the canonical edge in the PFG.
+     * An existing edge may still need a new transfer function.
      */
     PointerFlowEdge addEdge(PointerFlowEdge edge);
 

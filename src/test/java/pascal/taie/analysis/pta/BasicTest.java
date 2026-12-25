@@ -22,6 +22,7 @@
 
 package pascal.taie.analysis.pta;
 
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import pascal.taie.analysis.Tests;
@@ -64,4 +65,8 @@ public class BasicTest {
         Tests.testPTA(DIR, mainClass);
     }
 
+    @Test
+    void testParallelTransfers() {
+        Tests.testPTA(false, DIR, "ParallelTransfers");
+    }
 }

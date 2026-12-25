@@ -22,10 +22,8 @@
 
 package pascal.taie.analysis.pta.core.solver;
 
-import pascal.taie.analysis.graph.flowgraph.FlowKind;
 import pascal.taie.analysis.pta.core.cs.element.CSManager;
 import pascal.taie.analysis.pta.core.cs.element.Pointer;
-import pascal.taie.util.collection.Views;
 import pascal.taie.util.graph.Edge;
 import pascal.taie.util.graph.Graph;
 
@@ -45,14 +43,8 @@ public class PointerFlowGraph implements Graph<Pointer> {
     }
 
     /**
-     * Adds a pointer flow edge and returns the edge in the PFG.
-     * If the edge to add already exists, then
-     * <ul>
-     *     <li>if the edge is of {@link FlowKind#OTHER},
-     *     returns the existing edge;
-     *     <li>otherwise, returns {@code null}, meaning that the edge
-     *     does not need to be processed again.
-     * </ul>
+     * Adds the edge if absent and returns the canonical edge in the PFG.
+     * An existing edge may still need a new transfer function.
      */
     public PointerFlowEdge addEdge(PointerFlowEdge edge) {
         return edge.source().addEdge(edge);
@@ -79,8 +71,9 @@ public class PointerFlowGraph implements Graph<Pointer> {
 
     @Override
     public Set<Pointer> getSuccsOf(Pointer node) {
-        return Views.toMappedSet(node.getOutEdges(),
-                PointerFlowEdge::target);
+        return node.getOutEdges().stream()
+                .map(PointerFlowEdge::target)
+                .collect(Collectors.toUnmodifiableSet());
     }
 
     @Override
