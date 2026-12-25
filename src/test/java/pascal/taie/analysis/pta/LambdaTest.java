@@ -22,6 +22,7 @@
 
 package pascal.taie.analysis.pta;
 
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import pascal.taie.analysis.Tests;
@@ -46,4 +47,8 @@ public class LambdaTest {
         Tests.testPTA(DIR, mainClass, ARG);
     }
 
+    @Test
+    void testReabstractedDefault() {
+        Tests.testPTA(false, DIR, "ReabstractedDefault", ARG);
+    }
 }

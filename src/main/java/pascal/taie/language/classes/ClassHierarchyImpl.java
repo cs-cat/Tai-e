@@ -363,6 +363,14 @@ public class ClassHierarchyImpl implements ClassHierarchy {
             if (method != null && (allowAbstract || !method.isAbstract())) {
                 return method;
             }
+            if (method != null && jclass.isInterface()) {
+                // An abstract declaration blocks an inherited default.
+                return null;
+            }
+        }
+        if (!allowAbstract && jclass.isInterface()) {
+            JMethod method = lookupInheritedDeclaration(jclass, subsignature);
+            return method != null && !method.isAbstract() ? method : null;
         }
         // 3. Otherwise, method resolution attempts to locate the
         // referenced method in the superinterfaces of the specified class C
@@ -400,6 +408,29 @@ public class ClassHierarchyImpl implements ClassHierarchy {
             }
         }
         return null;
+    }
+
+    /**
+     * For interface receivers (e.g., lambda objects), an abstract redeclaration
+     * can hide a default reached via a different inheritance path.
+     */
+    private JMethod lookupInheritedDeclaration(JClass iface, Subsignature subsignature) {
+        JMethod result = null;
+        for (JClass parent : iface.getInterfaces()) {
+            JMethod method = parent.isPhantom() ? parent.getPhantomMethod(subsignature)
+                    : parent.getDeclaredMethod(subsignature);
+            if (method == null || method.isPrivate() || method.isStatic()) {
+                method = lookupInheritedDeclaration(parent, subsignature);
+            }
+            if (method == null || method == result) {
+                continue;
+            }
+            if (result == null || isSubinterface(
+                    result.getDeclaringClass(), method.getDeclaringClass())) {
+                result = method;
+            }
+        }
+        return result;
     }
 
     @Override
